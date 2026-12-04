@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusion Star · Tutor Académico de Modelado Paramétrico 3D</title>
+  <style>
+    :root {
+      --brand-primary: #004987;
+      --brand-dark: #002b52;
+      --brand-darker: #001c36;
+      --brand-light: #e6f0fa;
+      --brand-accent: #0066bd;
+      --bg-main: #f4f7fa;
+      --bg-card: #ffffff;
+      --text-main: #1a2433;
+      --text-muted: #55657d;
+      --text-inverse: #ffffff;
+      --border-subtle: #dce4ee;
+      --success-bg: #e7f6ee;
+      --success-text: #0f6b3d;
+      --success-border: #a3dfc0;
+      --error-bg: #fdeeee;
+      --error-text: #a62626;
+      --error-border: #f5bcbc;
+      --shadow-sm: 0 2px 8px rgba(0, 43, 82, 0.06);
+      --shadow-md: 0 6px 20px rgba(0, 43, 82, 0.10);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* PANTALLA DE INGRESO */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--brand-darker) 0%, var(--brand-primary) 100%);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .login-logo {
+      max-width: 150px;
+      max-height: 90px;
+      object-fit: contain;
+      margin-bottom: 18px;
+    }
+
+    .login-badge {
+      display: inline-block;
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .login-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .usage-notice {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--brand-primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      text-align: left;
+      margin-bottom: 22px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .usage-notice svg {
+      flex-shrink: 0;
+      color: var(--brand-primary);
+      margin-top: 2px;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-label {
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .login-input:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(0, 73, 135, 0.15);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-inverse);
+      background-color: var(--brand-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+    }
+
+    .login-btn:disabled {
+      background-color: #9cb2c9;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .login-btn:not(:disabled):hover {
+      background-color: var(--brand-accent);
+    }
+
+    .login-btn:not(:disabled):active {
+      transform: scale(0.99);
+    }
+
+    /* APLICACIÓN DE CHAT A PANTALLA COMPLETA */
+    #app-screen {
+      display: none;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .app-layout {
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* BARRA LATERAL OSCURA */
+    .sidebar {
+      width: 300px;
+      background: linear-gradient(180deg, var(--brand-darker) 0%, var(--brand-dark) 100%);
+      color: var(--text-inverse);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 18px;
+      flex-shrink: 0;
+      z-index: 30;
+      transition: transform 0.28s ease;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-logo-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 5px;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .sidebar-title-group h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sidebar-title-group span {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-inverse);
+      transition: background 0.2s;
+    }
+
+    .sidebar-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .sidebar-btn.btn-finish {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .sidebar-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sidebar-card h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #9ecbf7;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-topic-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-topic-item {
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.9);
+      padding-left: 12px;
+      border-left: 2px solid #59a5f5;
+      line-height: 1.35;
+    }
+
+    .sidebar-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* PANEL PRINCIPAL DERECHO */
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+      min-width: 0;
+      height: 100%;
+    }
+
+    .chat-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .header-info h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-info p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-badge {
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ÁREA DE CONVERSACIÓN */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .message-row {
+      display: flex;
+      gap: 12px;
+      max-width: 82%;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.tutor {
+      align-self: flex-start;
+    }
+
+    .message-row.student {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .message-row.tutor .avatar {
+      background: var(--brand-primary);
+      color: var(--text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bubble {
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+      word-wrap: break-word;
+    }
+
+    .message-row.tutor .bubble {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-top-left-radius: 4px;
+    }
+
+    .message-row.student .bubble {
+      background: var(--brand-dark);
+      color: var(--text-inverse);
+      border-top-right-radius: 4px;
+    }
+
+    .bubble p + p {
+      margin-top: 10px;
+    }
+
+    .bubble ul {
+      margin: 8px 0 8px 20px;
+    }
+
+    .bubble li + li {
+      margin-top: 4px;
+    }
+
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      background: var(--brand-light);
+      color: var(--brand-primary);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .career-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f8fafd;
+      border-left: 3px solid var(--brand-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.9rem;
+    }
+
+    /* INDICADOR ESCRIBIENDO */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-style: italic;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--brand-primary);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* BOTONES DE SEGUIMIENTO DENTRO DE LA BURBUJA */
+    .followup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .followup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--brand-primary);
+      background: var(--brand-light);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .followup-btn:hover {
+      background: var(--brand-primary);
+      color: var(--text-inverse);
+    }
+
+    /* CHIPS DENTRO DE BURBUJA (TEMÁTICAS / OPCIONES DE COMPROBACIÓN) */
+    .in-bubble-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .in-bubble-chip-btn {
+      text-align: left;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .in-bubble-chip-btn:hover:not(:disabled) {
+      border-color: var(--brand-primary);
+      background: var(--brand-light);
+      color: var(--brand-dark);
+    }
+
+    .in-bubble-chip-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .feedback-box.incorrect {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .retry-btn {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .retry-btn:hover {
+      background: var(--error-text);
+      color: #ffffff;
+    }
+
+    /* TARJETAS ESPECIALES: RESUMEN, INFOGRAFÍA Y CIERRE */
+    .study-card {
+      background: #ffffff;
+      border: 1.5px solid var(--brand-primary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 6px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .study-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--brand-light);
+    }
+
+    .study-card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--brand-dark);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .print-card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--brand-primary);
+      background: var(--brand-light);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .print-card-btn:hover {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-item {
+      background: #f8fafd;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .summary-item h4 {
+      color: var(--brand-primary);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .summary-item p {
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    /* INFOGRAFÍA TIPO RUTA */
+    .infographic-route {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .route-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #f8fafd;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .route-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--brand-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .route-content h4 {
+      font-size: 0.92rem;
+      color: var(--brand-dark);
+      margin-bottom: 2px;
+    }
+
+    .route-content p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .verify-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+
+    /* ZONA INFERIOR: CHIPS, HERRAMIENTAS E INPUT */
+    .chat-controls {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-subtle);
+      padding: 12px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .chips-row::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .topic-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--brand-primary);
+      background: #ffffff;
+      color: var(--brand-primary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .topic-chip:hover {
+      background: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tools-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tools-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--brand-primary);
+      background: var(--brand-light);
+      color: var(--brand-primary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--brand-primary);
+    }
+
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      background: var(--brand-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .send-btn:hover {
+      background: var(--brand-accent);
+    }
+
+    /* OVERLAY MÓVIL */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 18, 36, 0.55);
+      z-index: 25;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .message-row {
+        max-width: 94%;
+      }
+
+      .chat-messages {
+        padding: 16px;
+      }
+
+      .chat-controls {
+        padding: 10px 14px 14px;
+      }
+
+      .header-badge {
+        display: none;
+      }
+    }
+
+    /* IMPRESIÓN */
+    @media print {
+      body {
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+      }
+      .sidebar, .chat-controls, .mobile-menu-btn, .followup-actions, .print-card-btn, .in-bubble-chips, .retry-btn {
+        display: none !important;
+      }
+      .app-layout, .main-panel, .chat-messages {
+        display: block;
+        height: auto;
+        overflow: visible;
+      }
+      .message-row {
+        max-width: 100%;
+        break-inside: avoid;
+        margin-bottom: 14px;
+      }
+      body.print-single-card .message-row {
+        display: none !important;
+      }
+      body.print-single-card .message-row.printing-target {
+        display: flex !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE INGRESO -->
+  <section id="login-screen">
+    <div class="login-card">
+      <img src="logo.png" alt="Logo" class="login-logo" />
+      <div class="login-badge">Modelado paramétrico 3D</div>
+      <h1 class="login-title">Fusion Star</h1>
+      <p class="login-subtitle">Tutor académico de apoyo · Diseño e Innovación</p>
+
+      <div class="usage-notice">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div>
+          <strong>Aviso de uso:</strong> El tutor es un apoyo para practicar. Si tienes dudas consulta a tu docente. No escribas datos personales.
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <label for="student-name-input" class="login-label">Escribe tu nombre o alias para comenzar</label>
+        <input
+          type="text"
+          id="student-name-input"
+          class="login-input"
+          placeholder="Ej. Alex"
+          autocomplete="off"
+          maxlength="40"
+        />
+        <button type="submit" id="enter-btn" class="login-btn" disabled>Ingresar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PANTALLA PRINCIPAL DE CHAT -->
+  <section id="app-screen">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="app-layout">
+
+      <!-- BARRA LATERAL OSCURA -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo-wrap">
+            <img src="logo.png" alt="Logo" class="sidebar-logo" />
+          </div>
+          <div class="sidebar-title-group">
+            <h2>Fusion Star</h2>
+            <span>Operación Revolución</span>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button type="button" class="sidebar-btn" id="new-chat-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Nueva conversación
+          </button>
+          <button type="button" class="sidebar-btn btn-finish" id="finish-chat-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Finalizar
+          </button>
+        </div>
+
+        <div class="sidebar-card">
+          <h3>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            ¿Qué puedes preguntarme?
+          </h3>
+          <ul class="sidebar-topic-list">
+            <li class="sidebar-topic-item">Eje de revolución y su función</li>
+            <li class="sidebar-topic-item">Perfil de revolución (boceto 2D)</li>
+            <li class="sidebar-topic-item">Parámetros y opciones de extensión</li>
+            <li class="sidebar-topic-item">Ubicación del eje respecto al perfil</li>
+            <li class="sidebar-topic-item">Errores frecuentes y buenas prácticas</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          Fuente autorizada: Material_Revolución.PDF · Tu nombre solo permanece activo mientras esta ventana esté abierta.
+        </div>
+      </aside>
+
+      <!-- PANEL DE CONVERSACIÓN -->
+      <main class="main-panel">
+        <header class="chat-header">
+          <div class="header-left">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <div class="header-info">
+              <h1 id="header-greeting">Hola</h1>
+              <p>Modelado paramétrico 3D · Operaciones básicas: Revolución</p>
+            </div>
+          </div>
+          <span class="header-badge">Diseño e Innovación</span>
+        </header>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <div class="chat-controls">
+          <!-- CHIPS DE CONCEPTOS CLAVE Y CONSULTAS TÍPICAS -->
+          <div class="chips-row" id="topic-chips-row"></div>
+
+          <!-- FILA DE HERRAMIENTAS -->
+          <div class="tools-row">
+            <div class="tools-group">
+              <span class="tools-label">Herramientas:</span>
+              <button type="button" class="tool-btn" id="tool-summary-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                Resumen
+              </button>
+              <button type="button" class="tool-btn" id="tool-infographic-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                Infografía
+              </button>
+              <button type="button" class="tool-btn" id="tool-pdf-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                  <rect x="6" y="14" width="12" height="8"></rect>
+                </svg>
+                Guardar PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- CAMPO DE ESCRITURA -->
+          <form class="input-row" id="chat-form">
+            <input
+              type="text"
+              id="chat-input"
+              class="chat-input"
+              placeholder="Escribe tu pregunta sobre eje, perfil o parámetros de revolución..."
+              autocomplete="off"
+            />
+            <button type="submit" class="send-btn">
+              <span>Enviar</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script>
+    // BASE DE CONOCIMIENTO ESTRICTA (FICHA 01, FICHA 02 Y MATERIAL_REVOLUCIÓN.PDF)
+    const KNOWLEDGE_ITEMS = [
+      {
+        id: "eje-revolucion",
+        chipLabel: "Eje de revolución",
+        title: "Eje de revolución",
+        keywords: ["eje", "linea", "imaginaria", "centro", "girar", "construccion", "simetria", "radial"],
+        explanation: "Es la línea imaginaria alrededor de la cual gira el perfil 2D para crear un objeto tridimensional. Una buena práctica en Fusion es emplear ejes de construcción y verificar que la geometría no lo cruce accidentalmente.",
+        careerExample: "En Diseño e Innovación, piensa en el eje central de una botella: si trazas una línea vertical justo al centro, todo el contorno lateral girará alrededor de ella para darle volumen simétrico.",
+        source: "Ficha 02 (Conceptos clave) y Material_Revolución.PDF · Elementos necesarios y Buenas prácticas",
+        shortSummary: "Línea imaginaria o eje de construcción alrededor del cual gira el boceto 2D para formar un cuerpo con simetría radial."
+      },
+      {
+        id: "perfil-revolucion",
+        chipLabel: "Perfil de revolución",
+        title: "Perfil de revolución",
+        keywords: ["perfil", "boceto", "2d", "contorno", "region", "cerrado", "abierto", "mitad", "seccion", "croquis"],
+        explanation: "Es el boceto 2D que, al girar alrededor del eje, genera la geometría tridimensional. En lugar de dibujar toda la sección completa de lado a lado, debes definir únicamente el contorno de un lado del eje. Además, conviene restringir completamente el croquis.",
+        careerExample: "Para modelar una botella maciza, dibujas únicamente media botella (su contorno lateral) tocando el eje. Si dibujaras un rectángulo cerrado separado del eje y lo giraras 360°, obtendrías un tubo hueco.",
+        source: "Ficha 02 (Conceptos clave) y Material_Revolución.PDF · Ejemplo práctico y Buenas prácticas",
+        shortSummary: "Región o contorno 2D de un solo lado del eje que, al rotar, define la forma sólida o superficial del objeto."
+      },
+      {
+        id: "parametros-revolucion",
+        chipLabel: "Parámetros de revolución",
+        title: "Parámetros de revolución",
+        keywords: ["parametros", "angulo", "360", "extension", "parcial", "simetrica", "unir", "cortar", "intersecar", "nuevo cuerpo", "operacion"],
+        explanation: "Son los ajustes que definen cómo se ejecuta el giro en Fusion: el ángulo o extensión de giro (Completa de 360°, Parcial o Simétrica) y el tipo de operación booleana (Unir, Cortar, Intersecar o Nuevo cuerpo).",
+        careerExample: "Cuando modelas una botella completa desde cero en tu proyecto de diseño, configuras una extensión completa de 360° con la operación «Nuevo cuerpo». Si luego quieres hacer una ranura circular en una perilla o polea, usas la opción «Cortar».",
+        source: "Ficha 02 (Conceptos clave) y Material_Revolución.PDF · Opciones de extensión y Tipos de operación",
+        shortSummary: "Ajustes de ángulo de giro (360°, parcial o simétrica) y tipo de operación (Unir, Cortar, Intersecar o Nuevo cuerpo)."
+      },
+      {
+        id: "consulta-que-es-eje",
+        chipLabel: "¿Qué es un eje de revolución y para qué sirve?",
+        title: "¿Qué es un eje de revolución y para qué sirve?",
+        keywords: ["para que sirve", "sirve", "falla", "abierto", "duplicadas", "conectadas", "error perfil"],
+        explanation: "El eje de revolución sirve como referencia central para rotar el perfil y generar la pieza 3D. Cuando la operación no se ejecuta o falla al intentarlo, suele ocurrir porque el perfil está abierto, contiene geometrías duplicadas o presenta líneas que no están correctamente conectadas.",
+        careerExample: "Al bocetar una taza o un termo en Fusion, primero defines tu eje vertical y luego revisas que todas las esquinas del contorno estén cerradas y sin líneas encimadas para que Fusion reconozca la región sombreada.",
+        source: "Ficha 02 (Consultas típicas · Sección 1) y Material_Revolución.PDF · Errores frecuentes",
+        shortSummary: "El eje guía el giro del boceto; si la operación falla, revisa que el perfil no esté abierto ni tenga líneas duplicadas o desconectadas."
+      },
+      {
+        id: "consulta-ubicacion-eje",
+        chipLabel: "¿El eje va dentro o fuera del perfil?",
+        title: "¿El eje de revolución tiene que estar dentro del perfil o puede estar fuera?",
+        keywords: ["dentro", "fuera", "limite", "separado", "toca", "ubicacion", "posicion", "hueco", "maciza", "tubo", "vaso", "anillo"],
+        explanation: "Puede estar dentro (en el límite del perfil) o fuera (separado del perfil), y su ubicación define el resultado final: si el perfil cerrado toca el eje, genera un sólido cerrado (como una botella maciza o una esfera); si el perfil cerrado está separado del eje, genera un sólido hueco abierto por arriba y por abajo (como tubos, vasos, recipientes y anillos). Si el perfil es abierto y separado, genera una superficie sin espesor.",
+        careerExample: "Si diseñas una rueda o una polea con perforación central para un eje mecánico, debes separar el perfil cerrado respecto al eje de revolución para que el hueco central se forme automáticamente.",
+        source: "Ficha 02 (Consultas típicas · Sección 2) y Material_Revolución.PDF · Influencia de la posición respecto al eje",
+        shortSummary: "Tocando el eje crea un sólido macizo; separado del eje crea un sólido hueco (tubos, vasos, anillos) o superficie si está abierto."
+      },
+      {
+        id: "consulta-eje-atraviesa",
+        chipLabel: "¿Qué pasa si el eje atraviesa el perfil?",
+        title: "¿Qué sucede si el eje de revolución atraviesa el perfil?",
+        keywords: ["atraviesa", "cruza", "autointerseccion", "invalida", "errores", "toda la seccion"],
+        explanation: "Si el eje de revolución atraviesa o cruza el perfil, puede generar una geometría inválida, autointersecciones, errores geométricos o resultados inesperados en la operación. Esto pasa mucho cuando se dibuja toda la sección completa en lugar de solo un lado.",
+        careerExample: "Si dibujas el corte completo de una copa de lado a lado y pones el eje justo en medio, las dos mitades chocarán al girar 360° y Fusion marcará error. Basta con recortar la mitad del boceto para que quede de un solo lado del eje.",
+        source: "Ficha 02 (Consultas típicas · Sección 2) y Material_Revolución.PDF · Perfil que cruza el eje",
+        shortSummary: "Cruzar el eje causa autointersecciones y errores geométricos; dibuja siempre el perfil en un solo lado del eje."
+      }
+    ];
+
+    // TEMÁTICAS PARA EJEMPLOS (FICHA 02 + MATERIAL_REVOLUCIÓN.PDF)
+    const EXAMPLE_THEMES = [
+      {
+        id: "objetos-cotidianos",
+        label: "Objetos cotidianos (botellas, vasos, termos)",
+        getResponse: (topicTitle, studentName) => {
+          if (topicTitle.toLowerCase().includes("eje")) {
+            return `¡Buena elección, ${studentName}! En objetos cotidianos como una **botella o un termo**, el eje de revolución es la línea recta vertical que pasa justo por el centro de la tapa hasta la base. Es un buen ejemplo porque cualquier corte transversal horizontal del termo es un círculo perfecto centrado en esa línea.`;
+          }
+          if (topicTitle.toLowerCase().includes("perfil")) {
+            return `Excelente contexto, ${studentName}. Si modelas un **vaso o un recipiente cotidiano**, el perfil de revolución es únicamente la pared lateral (un boceto cerrado en forma de «L» o contorno de espesor) separado del eje central. Es un buen ejemplo porque demuestra cómo al girar 360° ese contorno lateral se crea tanto la pared exterior como el hueco interior donde va el líquido.`;
+          }
+          if (topicTitle.toLowerCase().includes("parametros")) {
+            return `Muy práctico, ${studentName}. Para un **termo cotidiano**, usas una extensión completa de **360°** con la operación **Nuevo cuerpo** para el cuerpo principal, y luego puedes hacer otro boceto para la tapa con la misma operación. Es un buen ejemplo porque muestra cómo un giro completo cierra el volumen radial sin dejar aberturas laterales.`;
+          }
+          return `Mira este caso cotidiano, ${studentName}: al modelar una **botella maciza frente a un vaso hueco**, la diferencia está en la posición respecto al eje. En la botella maciza, media silueta toca el eje; en el vaso, el perfil cerrado queda separado del eje para dejar el espacio interior abierto por arriba. Es un buen ejemplo porque conecta directo la posición del boceto con la función real del objeto.`;
+        }
+      },
+      {
+        id: "productos-diseno",
+        label: "Productos de diseño y piezas mecánicas (ruedas, poleas, perillas)",
+        getResponse: (topicTitle, studentName) => {
+          if (topicTitle.toLowerCase().includes("eje")) {
+            return `¡Gran enfoque de Diseño e Innovación, ${studentName}! En una **rueda o una polea**, el eje de revolución coincide con el eje real de rotación donde entra el perno o flecha. Es un buen ejemplo porque te ayuda a visualizar que el eje de boceto representa el centro mecánico de giro de la pieza.`;
+          }
+          if (topicTitle.toLowerCase().includes("perfil")) {
+            return `Excelente elección, ${studentName}. Piensa en una **perilla de control o una pieza torneada**: su perfil de revolución es la mitad de su sección transversal, donde dibujas los escalones, chaflanes o curvas ergonómicas en un solo lado. Es un buen ejemplo porque permite controlar con medidas y restricciones exactas toda la ergonomía en un solo boceto 2D.`;
+          }
+          if (topicTitle.toLowerCase().includes("parametros")) {
+            return `Muy bien pensado, ${studentName}. En una **polea o rueda**, puedes usar revolución de **360°** como **Nuevo cuerpo** para el aro principal, y después aplicar otra revolución con tipo de operación **Cortar** para vaciar la canaleta por donde pasa la banda. Es un buen ejemplo porque combina operaciones de creación y sustracción radial.`;
+          }
+          return `En productos industriales como **ruedas, poleas y perillas**, la simetría radial permite fabricar la pieza por torneado o inyección. Al separar el perfil cerrado del eje obtienes el orificio central de una rueda, mientras que si el perfil toca el eje obtienes una perilla sólida. Es un buen ejemplo porque refleja exactamente cómo se diseñan piezas reales en Fusion.`;
+        }
+      }
+    ];
+
+    // PREGUNTAS DE COMPROBACIÓN (FICHA 02)
+    const CHECK_QUESTIONS = [
+      {
+        id: "q1",
+        question: "¿Cómo identifico el eje de revolución en un boceto?",
+        options: [
+          {
+            text: "Es la línea alrededor de la cual gira el perfil para generar el volumen 3D.",
+            correct: true,
+            feedback: "¡Exacto! El eje de revolución es esa línea imaginaria o línea de construcción que funciona como centro de giro para formar la geometría tridimensional."
+          },
+          {
+            text: "Es el contorno exterior completo que define la silueta del objeto.",
+            correct: false,
+            feedback: "Casi, pero ese es el perfil. Recuerda no confundir el eje con las líneas del perfil: el eje es la línea de construcción central alrededor de la cual gira ese contorno."
+          },
+          {
+            text: "Es cualquier línea que atraviese por la mitad todo el boceto cerrado.",
+            correct: false,
+            feedback: "Ten cuidado: si una línea atraviesa el perfil cerrado, se producen autointersecciones y errores geométricos. Busca identificar la línea de construcción ubicada en un borde o fuera del perfil."
+          }
+        ]
+      },
+      {
+        id: "q2",
+        question: "¿Cómo reconozco el perfil que debo seleccionar para realizar la revolución?",
+        options: [
+          {
+            text: "Selecciono únicamente una línea abierta del borde del dibujo.",
+            correct: false,
+            feedback: "Recuerda que seleccionar solo una línea abierta separada del eje genera una superficie sin espesor o marca error si buscas un sólido. Fíjate en identificar toda el área sombreada cerrada del perfil."
+          },
+          {
+            text: "Es la región cerrada del boceto que define la forma del objeto.",
+            correct: true,
+            feedback: "¡Muy bien! En Fusion, cuando el boceto está bien conectado y cerrado, se muestra como un área sombreada que puedes seleccionar como perfil para revolucionar."
+          },
+          {
+            text: "Selecciono toda la sección completa de lado a lado cruzando el eje.",
+            correct: false,
+            feedback: "Ese es un error frecuente: si seleccionas toda la sección cruzando el eje, la geometría se entrecruza. Debes seleccionar solo la región cerrada de un lado del eje."
+          }
+        ]
+      }
+    ];
+
+    // 5 IDEAS CLAVE PARA RESUMEN E INFOGRAFÍA (4 DE FICHA 02 + 1 DEL MATERIAL MARCADA CON [VERIFICAR])
+    const KEY_IDEAS = [
+      {
+        title: "1. ¿Qué es la revolución?",
+        desc: "Operación en Fusion que genera un sólido o superficie girando un perfil 2D alrededor de un eje, ideal para piezas con simetría radial.",
+        verified: true,
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>`
+      },
+      {
+        title: "2. Identificar el eje de revolución",
+        desc: "Línea imaginaria o eje de construcción central alrededor del cual rota el boceto. No debe cruzar ni atravesar el perfil.",
+        verified: true,
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="8 6 12 2 16 6"/><polyline points="8 18 12 22 16 18"/></svg>`
+      },
+      {
+        title: "3. Identificar el perfil de revolución",
+        desc: "Región cerrada (área sombreada) dibujada en un solo lado del eje. Tocando el eje crea un sólido macizo; separado crea un sólido hueco.",
+        verified: true,
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>`
+      },
+      {
+        title: "4. Parámetros de revolución",
+        desc: "Define la extensión de giro (Completa 360°, Parcial o Simétrica) y el tipo de operación (Unir, Cortar, Intersecar o Nuevo cuerpo).",
+        verified: true,
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+      },
+      {
+        title: "5. Buenas prácticas y errores frecuentes",
+        desc: "Restringe completamente el croquis, usa ejes de construcción y evita perfiles abiertos, líneas duplicadas o cruces con el eje.",
+        verified: false,
+        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`
+      }
+    ];
+
+    // ESTADO EN MEMORIA (NO SE GUARDA NI SE ENVÍA)
+    let studentName = "";
+    let reviewedTopics = new Set();
+    let checkQuestionIndex = 0;
+
+    // ELEMENTOS DOM
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginForm = document.getElementById("login-form");
+    const nameInput = document.getElementById("student-name-input");
+    const enterBtn = document.getElementById("enter-btn");
+    const headerGreeting = document.getElementById("header-greeting");
+    const chatMessages = document.getElementById("chat-messages");
+    const topicChipsRow = document.getElementById("topic-chips-row");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const newChatBtn = document.getElementById("new-chat-btn");
+    const finishChatBtn = document.getElementById("finish-chat-btn");
+    const toolSummaryBtn = document.getElementById("tool-summary-btn");
+    const toolInfographicBtn = document.getElementById("tool-infographic-btn");
+    const toolPdfBtn = document.getElementById("tool-pdf-btn");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebar-overlay");
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+
+    // VALIDACIÓN DEL CAMPO NOMBRE EN INGRESO
+    nameInput.addEventListener("input", () => {
+      enterBtn.disabled = nameInput.value.trim().length === 0;
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = nameInput.value.trim();
+      if (!val) return;
+      studentName = val;
+      headerGreeting.textContent = `Hola, ${studentName}`;
+      loginScreen.style.display = "none";
+      appScreen.style.display = "block";
+      initChips();
+      startConversation();
+    });
+
+    // MENÚ RESPONSIVE MÓVIL
+    function toggleSidebar(forceClose = false) {
+      if (forceClose) {
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("open");
+      } else {
+        sidebar.classList.toggle("open");
+        sidebarOverlay.classList.toggle("open");
+      }
+    }
+
+    mobileMenuBtn.addEventListener("click", () => toggleSidebar(false));
+    sidebarOverlay.addEventListener("click", () => toggleSidebar(true));
+
+    // INICIALIZAR CHIPS INFERIORES
+    function initChips() {
+      topicChipsRow.innerHTML = "";
+      KNOWLEDGE_ITEMS.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-chip";
+        btn.textContent = item.chipLabel;
+        btn.addEventListener("click", () => {
+          handleStudentSelection(item);
+        });
+        topicChipsRow.appendChild(btn);
+      });
+    }
+
+    // UTILIDADES DE MENSAJES
+    function scrollToBottom() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function appendStudentMessage(text) {
+      const row = document.createElement("div");
+      row.className = "message-row student";
+      row.innerHTML = `<div class="bubble">${escapeHTML(text)}</div>`;
+      chatMessages.appendChild(row);
+      scrollToBottom();
+    }
+
+    function showTypingAndReply(buildContentFn, delay = 480) {
+      const typingRow = document.createElement("div");
+      typingRow.className = "message-row tutor";
+      typingRow.innerHTML = `
+        <div class="avatar">FS</div>
+        <div class="bubble">
+          <div class="typing-indicator">
+            <span>Fusion Star está escribiendo</span>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      `;
+      chatMessages.appendChild(typingRow);
+      scrollToBottom();
+
+      setTimeout(() => {
+        typingRow.remove();
+        const row = document.createElement("div");
+        row.className = "message-row tutor";
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = "FS";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        buildContentFn(bubble, row);
+
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      }, delay);
+    }
+
+    // BIENVENIDA E INICIO DE CONVERSACIÓN
+    function startConversation() {
+      chatMessages.innerHTML = "";
+      reviewedTopics.clear();
+      checkQuestionIndex = 0;
+
+      showTypingAndReply((bubble) => {
+        bubble.innerHTML = `
+          <p>¡Hola, <strong>${escapeHTML(studentName)}</strong>! Soy <strong>Fusion Star</strong>, tu tutor académico para practicar el tema de <strong>Operación Revolución</strong> en <em>Modelado paramétrico 3D</em>.</p>
+          <p><strong>Aviso de uso:</strong> El tutor es un apoyo para practicar. Si tienes dudas consulta a tu docente. No escribas datos personales.</p>
+          <p>Mi objetivo es ayudarte a identificar con claridad el <strong>perfil</strong> y el <strong>eje de revolución</strong> antes o durante tu práctica en Fusion. ¿Por dónde quieres empezar hoy, ${escapeHTML(studentName)}? Puedes elegir uno de los temas de abajo o escribir tu duda.</p>
+        `;
+      }, 350);
+    }
+
+    // BOTONES DE SEGUIMIENTO DENTRO DE LA BURBUJA
+    function createFollowupBar(topicItem) {
+      const bar = document.createElement("div");
+      bar.className = "followup-actions";
+
+      const btnExample = document.createElement("button");
+      btnExample.type = "button";
+      btnExample.className = "followup-btn";
+      btnExample.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Dame un ejemplo
+      `;
+      btnExample.addEventListener("click", () => triggerExamplePrompt(topicItem));
+
+      const btnCheck = document.createElement("button");
+      btnCheck.type = "button";
+      btnCheck.className = "followup-btn";
+      btnCheck.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        Compruébame
+      `;
+      btnCheck.addEventListener("click", () => triggerCheckQuestion());
+
+      const btnSummarize = document.createElement("button");
+      btnSummarize.type = "button";
+      btnSummarize.className = "followup-btn";
+      btnSummarize.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line><line x1="21" y1="14" x2="3" y2="14"></line><line x1="15" y1="18" x2="3" y2="18"></line></svg>
+        Resúmelo
+      `;
+      btnSummarize.addEventListener("click", () => triggerQuickSummary(topicItem));
+
+      bar.appendChild(btnExample);
+      bar.appendChild(btnCheck);
+      bar.appendChild(btnSummarize);
+      return bar;
+    }
+
+    // RESPUESTA PRINCIPAL A UN CONCEPTO O CONSULTA
+    function handleStudentSelection(item, customStudentText = null) {
+      reviewedTopics.add(item.title);
+      appendStudentMessage(customStudentText || item.chipLabel);
+
+      showTypingAndReply((bubble) => {
+        bubble.innerHTML = `
+          <p>¡Excelente punto para revisar, <strong>${escapeHTML(studentName)}</strong>!</p>
+          <p><strong>${escapeHTML(item.title)}:</strong> ${escapeHTML(item.explanation)}</p>
+          <div class="career-box">
+            <strong>Ejemplo aplicado a Diseño e Innovación:</strong> ${escapeHTML(item.careerExample)}
+          </div>
+          <div class="source-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            Fuente: ${escapeHTML(item.source)}
+          </div>
+        `;
+        bubble.appendChild(createFollowupBar(item));
+      });
+    }
+
+    // FLUJO «DAME UN EJEMPLO»
+    function triggerExamplePrompt(topicItem) {
+      appendStudentMessage(`Dame un ejemplo sobre: ${topicItem.title}`);
+
+      showTypingAndReply((bubble) => {
+        const p = document.createElement("p");
+        p.innerHTML = `Claro, <strong>${escapeHTML(studentName)}</strong>. ¿En qué temática de tu carrera prefieres ver el ejemplo sobre <strong>${escapeHTML(topicItem.title)}</strong>? Elige una opción:`;
+        bubble.appendChild(p);
+
+        const chipsContainer = document.createElement("div");
+        chipsContainer.className = "in-bubble-chips";
+
+        EXAMPLE_THEMES.forEach((theme) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "in-bubble-chip-btn";
+          btn.textContent = theme.label;
+          btn.addEventListener("click", () => {
+            Array.from(chipsContainer.querySelectorAll("button")).forEach(b => b.disabled = true);
+            appendStudentMessage(theme.label);
+            showTypingAndReply((respBubble) => {
+              const rawText = theme.getResponse(topicItem.title, escapeHTML(studentName));
+              const formatted = rawText.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+              respBubble.innerHTML = `
+                <p>${formatted}</p>
+                <div class="source-tag">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                  Fuente: Ficha 02 (Temáticas) y Material_Revolución.PDF · Aplicaciones típicas
+                </div>
+              `;
+              respBubble.appendChild(createFollowupBar(topicItem));
+            });
+          });
+          chipsContainer.appendChild(btn);
+        });
+
+        bubble.appendChild(chipsContainer);
+      });
+    }
+
+    // FLUJO «COMPRUÉBAME» (PREGUNTA ANTES DE MOSTRAR RESPUESTA, REGLA FICHA 02)
+    function triggerCheckQuestion() {
+      const qObj = CHECK_QUESTIONS[checkQuestionIndex % CHECK_QUESTIONS.length];
+      checkQuestionIndex++;
+      reviewedTopics.add("Comprobación práctica de eje y perfil");
+
+      appendStudentMessage("Compruébame con una pregunta");
+
+      showTypingAndReply((bubble) => {
+        const titleP = document.createElement("p");
+        titleP.innerHTML = `Vamos a comprobarlo, <strong>${escapeHTML(studentName)}</strong>. Responde antes de avanzar:<br><strong>${escapeHTML(qObj.question)}</strong>`;
+        bubble.appendChild(titleP);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "in-bubble-chips";
+
+        const feedbackContainer = document.createElement("div");
+
+        qObj.options.forEach((opt) => {
+          const optBtn = document.createElement("button");
+          optBtn.type = "button";
+          optBtn.className = "in-bubble-chip-btn";
+          optBtn.textContent = opt.text;
+
+          optBtn.addEventListener("click", () => {
+            const allBtns = Array.from(optionsDiv.querySelectorAll("button"));
+            allBtns.forEach(b => b.disabled = true);
+
+            feedbackContainer.innerHTML = "";
+            const fbBox = document.createElement("div");
+            fbBox.className = `feedback-box ${opt.correct ? "correct" : "incorrect"}`;
+
+            if (opt.correct) {
+              fbBox.innerHTML = `<strong>¡Buen acierto, ${escapeHTML(studentName)}!</strong> ${escapeHTML(opt.feedback)}`;
+            } else {
+              fbBox.innerHTML = `<strong>No es la opción adecuada, ${escapeHTML(studentName)}.</strong> ${escapeHTML(opt.feedback)}`;
+              const retryBtn = document.createElement("button");
+              retryBtn.type = "button";
+              retryBtn.className = "retry-btn";
+              retryBtn.textContent = "Reintentar pregunta";
+              retryBtn.addEventListener("click", () => {
+                allBtns.forEach(b => b.disabled = false);
+                feedbackContainer.innerHTML = "";
+              });
+              fbBox.appendChild(document.createElement("br"));
+              fbBox.appendChild(retryBtn);
+            }
+            feedbackContainer.appendChild(fbBox);
+            scrollToBottom();
+          });
+
+          optionsDiv.appendChild(optBtn);
+        });
+
+        bubble.appendChild(optionsDiv);
+        bubble.appendChild(feedbackContainer);
+      });
+    }
+
+    // FLUJO «RESÚMELO» (RESUMEN PUNTUAL DEL TEMA ACTUAL)
+    function triggerQuickSummary(topicItem) {
+      appendStudentMessage(`Resúmelo: ${topicItem.title}`);
+      showTypingAndReply((bubble) => {
+        bubble.innerHTML = `
+          <p>En síntesis, <strong>${escapeHTML(studentName)}</strong>, sobre <strong>${escapeHTML(topicItem.title)}</strong>:</p>
+          <p>${escapeHTML(topicItem.shortSummary)}</p>
+          <div class="source-tag">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            Fuente: ${escapeHTML(topicItem.source)}
+          </div>
+        `;
+      }, 360);
+    }
+
+    // IMPRIMIR TARJETA INDIVIDUAL
+    function printSingleMessageRow(rowElement) {
+      document.body.classList.add("print-single-card");
+      rowElement.classList.add("printing-target");
+      window.print();
+      rowElement.classList.remove("printing-target");
+      document.body.classList.remove("print-single-card");
+    }
+
+    // HERRAMIENTA: TARJETA RESUMEN GENERAL
+    toolSummaryBtn.addEventListener("click", () => {
+      reviewedTopics.add("Tarjeta de Resumen general");
+      appendStudentMessage("Muéstrame el Resumen de ideas clave");
+
+      showTypingAndReply((bubble, row) => {
+        const itemsHtml = KEY_IDEAS.map(idea => `
+          <div class="summary-item">
+            <h4>${escapeHTML(idea.title)} ${!idea.verified ? '<span class="verify-badge">[VERIFICAR]</span>' : ''}</h4>
+            <p>${escapeHTML(idea.desc)}</p>
+          </div>
+        `).join("");
+
+        bubble.innerHTML = `
+          <p>Aquí tienes el resumen de las ideas clave sobre la operación Revolución para tu práctica, <strong>${escapeHTML(studentName)}</strong>:</p>
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                Resumen · Operación Revolución en Fusion
+              </div>
+              <button type="button" class="print-card-btn" data-print-card>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Imprimir tarjeta
+              </button>
+            </div>
+            <div class="summary-grid">${itemsHtml}</div>
+          </div>
+        `;
+
+        bubble.querySelector("[data-print-card]").addEventListener("click", () => {
+          printSingleMessageRow(row);
+        });
+      });
+    });
+
+    // HERRAMIENTA: TARJETA INFOGRAFÍA (RUTA DE 5 PASOS)
+    toolInfographicBtn.addEventListener("click", () => {
+      reviewedTopics.add("Infografía de ruta de aprendizaje");
+      appendStudentMessage("Genera la Infografía del tema");
+
+      showTypingAndReply((bubble, row) => {
+        const stepsHtml = KEY_IDEAS.map(idea => `
+          <div class="route-step">
+            <div class="route-icon">${idea.icon}</div>
+            <div class="route-content">
+              <h4>${escapeHTML(idea.title)} ${!idea.verified ? '<span class="verify-badge">[VERIFICAR]</span>' : ''}</h4>
+              <p>${escapeHTML(idea.desc)}</p>
+            </div>
+          </div>
+        `).join("");
+
+        bubble.innerHTML = `
+          <p>Esta ruta visual resume los pasos clave para definir correctamente tu pieza de revolución en Fusion, <strong>${escapeHTML(studentName)}</strong>:</p>
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                Ruta Visual · Modelado por Revolución
+              </div>
+              <button type="button" class="print-card-btn" data-print-card>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Imprimir tarjeta
+              </button>
+            </div>
+            <div class="infographic-route">${stepsHtml}</div>
+          </div>
+        `;
+
+        bubble.querySelector("[data-print-card]").addEventListener("click", () => {
+          printSingleMessageRow(row);
+        });
+      });
+    });
+
+    // HERRAMIENTA: GUARDAR PDF (IMPRIME TODA LA CONVERSACIÓN)
+    toolPdfBtn.addEventListener("click", () => {
+      document.body.classList.remove("print-single-card");
+      window.print();
+    });
+
+    // BÚSQUEDA POR PALABRAS CLAVE DESDE EL INPUT LIBRE
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[¿?¡!.,;:()]/g, " ")
+        .trim();
+    }
+
+    function findBestMatch(userQuery) {
+      const cleanQuery = normalizeText(userQuery);
+      if (!cleanQuery) return null;
+
+      // Detectar solicitudes directas de herramientas o comprobación
+      if (cleanQuery.includes("resumen") || cleanQuery.includes("resumelo")) {
+        return { type: "summary" };
+      }
+      if (cleanQuery.includes("infografia")) {
+        return { type: "infographic" };
+      }
+      if (cleanQuery.includes("comprueba") || cleanQuery.includes("pregunta") || cleanQuery.includes("quiz") || cleanQuery.includes("evalua")) {
+        return { type: "check" };
+      }
+
+      const queryTokens = cleanQuery.split(/\s+/).filter(w => w.length > 2);
+      let bestItem = null;
+      let bestScore = 0;
+
+      KNOWLEDGE_ITEMS.forEach((item) => {
+        let score = 0;
+        const normTitle = normalizeText(item.title);
+        const normExp = normalizeText(item.explanation);
+
+        if (normTitle.includes(cleanQuery) || cleanQuery.includes(normTitle)) {
+          score += 6;
+        }
+
+        item.keywords.forEach((kw) => {
+          if (cleanQuery.includes(kw)) {
+            score += 3;
+          }
+        });
+
+        queryTokens.forEach((token) => {
+          if (item.keywords.includes(token)) score += 2;
+          if (normTitle.includes(token)) score += 2;
+          if (normExp.includes(token)) score += 1;
+        });
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = item;
+        }
+      });
+
+      if (bestScore >= 2 && bestItem) {
+        return { type: "item", item: bestItem };
+      }
+      return null;
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawQuery = chatInput.value.trim();
+      if (!rawQuery) return;
+      chatInput.value = "";
+
+      const match = findBestMatch(rawQuery);
+
+      if (match && match.type === "summary") {
+        toolSummaryBtn.click();
+        return;
+      }
+      if (match && match.type === "infographic") {
+        toolInfographicBtn.click();
+        return;
+      }
+      if (match && match.type === "check") {
+        triggerCheckQuestion();
+        return;
+      }
+      if (match && match.type === "item") {
+        handleStudentSelection(match.item, rawQuery);
+        return;
+      }
+
+      // SI NO SE ENCUENTRA EL TEMA EN EL MATERIAL AUTORIZADO
+      appendStudentMessage(rawQuery);
+      showTypingAndReply((bubble) => {
+        bubble.innerHTML = `
+          <p>Gracias por preguntar, <strong>${escapeHTML(studentName)}</strong>. No encuentro ese tema específico dentro de mi material autorizado sobre la <strong>Operación Revolución</strong> (y tengo como regla no inventar datos ni resolver tareas evaluadas).</p>
+          <p>Te sugiero explorar los temas disponibles en los botones de abajo —como <strong>Eje de revolución</strong>, <strong>Perfil de revolución</strong>, <strong>Parámetros de revolución</strong> o <strong>Ubicación del eje respecto al perfil</strong>— y consultar directamente con tu docente para resolver esta duda.</p>
+        `;
+      });
+    });
+
+    // BOTÓN NUEVA CONVERSACIÓN
+    newChatBtn.addEventListener("click", () => {
+      toggleSidebar(true);
+      startConversation();
+    });
+
+    // BOTÓN FINALIZAR (TARJETA DE CIERRE)
+    finishChatBtn.addEventListener("click", () => {
+      toggleSidebar(true);
+      appendStudentMessage("Finalizar sesión de estudio");
+
+      showTypingAndReply((bubble, row) => {
+        const topicsArray = Array.from(reviewedTopics);
+        const listHtml = topicsArray.length > 0
+          ? `<ul>${topicsArray.map(t => `<li>${escapeHTML(t)}</li>`).join("")}</ul>`
+          : `<p>Aún no revisaste un tema específico en esta sesión; cuando quieras puedes volver a practicar con los botones inferiores.</p>`;
+
+        bubble.innerHTML = `
+          <div class="study-card">
+            <div class="study-card-header">
+              <div class="study-card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                Cierre de práctica · Fusion Star
+              </div>
+              <button type="button" class="print-card-btn" data-print-card>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Imprimir cierre
+              </button>
+            </div>
+            <p><strong>¡Buen trabajo hoy, ${escapeHTML(studentName)}!</strong> Has concluido tu sesión de repaso sobre la operación Revolución en Fusion.</p>
+            <p style="margin-top:8px;"><strong>Temas revisados en esta sesión:</strong></p>
+            ${listHtml}
+            <p style="margin-top:10px;">Recuerda antes de revolucionar en Fusion: verifica que tu perfil esté cerrado de un solo lado del eje, restringe tu croquis y consulta a tu docente si tienes dudas en tu pieza. ¡Mucho éxito en tu práctica!</p>
+          </div>
+        `;
+
+        bubble.querySelector("[data-print-card]").addEventListener("click", () => {
+          printSingleMessageRow(row);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
